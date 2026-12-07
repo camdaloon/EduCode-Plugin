@@ -1,8 +1,8 @@
 # EduCode-Plugin
 
-Paper and Velocity connectors for [EduCode](https://github.com/camdaloon/EduCode), a Discord bot that announces Minecraft Education join-code updates from EduGeyser.
+Paper and Velocity connectors for EduCode, a Discord bot that announces Minecraft Education join-code updates from EduGeyser.
 
-[![Invite EduCode to Discord](https://img.shields.io/badge/Discord-Invite%20EduCode-5865F2?logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1575255117597253844)
+[**Invite EduCode to your Discord server.**](https://discord.com/oauth2/authorize?client_id=1575255117597253844)
 
 > **Status: In development.** The Paper and Velocity plugins, secure pairing flow, and automatic build workflow are being developed. Do not install this project on a production server yet.
 
@@ -51,15 +51,14 @@ This repository uses Gradle with the Groovy DSL. GitHub Actions will build both 
 
 Local build instructions will be added once the Gradle projects are in place.
 
+## Project pages
+
+CurseForge, SpigotMC, and Modrinth pages are planned for a future release.
+
 ## Security
 
 Join codes are access credentials. The connector will be designed to send updates securely to the configured EduCode service and Discord destination. Never publish pairing tokens, API secrets, or private server credentials.
 
-## Project links
-
-- [EduCode Discord bot repository](https://github.com/camdaloon/EduCode)
-- [Invite EduCode to Discord](https://discord.com/oauth2/authorize?client_id=1575255117597253844)
-
 ## License
 
-A license will be selected before the first public release.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
