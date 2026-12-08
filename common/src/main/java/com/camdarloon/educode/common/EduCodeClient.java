@@ -80,7 +80,7 @@ public final class EduCodeClient {
                 if (j > 0) body.append(',');
                 body.append('\"').append(escape(code.symbols().get(j))).append('\"');
             }
-            body.append("],\"link\":\"").append(escape(code.shareLink())).append("\"}");
+            body.append("],\"link\":\"").append(escape(code.shareLink())).append("\",\"connectionId\":\"").append(escape(code.connectionId())).append("\"}");
         }
         body.append("]}");
         HttpRequest request = HttpRequest.newBuilder(uri("/api/join-code"))
