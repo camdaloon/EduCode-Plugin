@@ -1,0 +1,15 @@
+name: EduCode
+version: 1.0.0-beta
+main: com.camdarloon.educode.paper.EduCodePaper
+api-version: '1.21'
+authors: [camdaloon]
+description: Connects EduGeyser join-code updates to the EduCode Discord bot.
+commands:
+  educode:
+    description: Connect this Minecraft server to EduCode.
+    usage: /educode connect
+    permission: educode.connect
+permissions:
+  educode.connect:
+    description: Allows connecting this server to EduCode.
+    default: op
