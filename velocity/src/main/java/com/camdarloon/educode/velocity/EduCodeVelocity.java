@@ -5,6 +5,7 @@ import com.camdarloon.educode.common.EduGeyserReader;
 import com.google.inject.Inject;
 import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Plugin;
@@ -42,19 +43,23 @@ public final class EduCodeVelocity {
             return;
         }
         CommandMeta meta = proxy.getCommandManager().metaBuilder("educode").plugin(this).build();
-        proxy.getCommandManager().register(meta, invocation -> {
-            CommandSource source = invocation.source();
-            String[] args = invocation.arguments();
-            if (args.length != 1 || !args[0].equalsIgnoreCase("connect")) {
-                source.sendMessage(Component.text("Usage: /educode connect"));
-                return;
+        proxy.getCommandManager().register(meta, new SimpleCommand() {
+            @Override
+            public void execute(Invocation invocation) {
+                CommandSource source = invocation.source();
+                String[] args = invocation.arguments();
+                if (args.length != 1 || !args[0].equalsIgnoreCase("connect")) {
+                    source.sendMessage(Component.text("Usage: /educode connect"));
+                    return;
+                }
+                source.sendMessage(Component.text("Starting EduCode connection..."));
+                proxy.getScheduler().buildTask(EduCodeVelocity.this, () -> startPairing(source)).schedule();
             }
-            if (!source.hasPermission("educode.connect")) {
-                source.sendMessage(Component.text("You do not have permission to connect this server."));
-                return;
+
+            @Override
+            public boolean hasPermission(Invocation invocation) {
+                return invocation.source().hasPermission("educode.connect");
             }
-            source.sendMessage(Component.text("Starting EduCode connection..."));
-            proxy.getScheduler().buildTask(this, () -> startPairing(source)).schedule();
         });
         proxy.getScheduler().buildTask(this, this::monitor).repeat(Duration.ofSeconds(10)).schedule();
     }
