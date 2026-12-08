@@ -65,6 +65,7 @@ public final class EduCodeClient {
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) throw new IOException("EduCode returned HTTP " + response.statusCode());
         if (response.body().contains("\"status\":\"pending\"")) return null;
+        if (response.body().contains("\"status\":\"expired\"")) throw new IOException("The pairing code expired.");
         return jsonString(response.body(), "token");
     }
 
