@@ -1,0 +1,27 @@
+plugins {
+    id 'base'
+}
+
+allprojects {
+    group = 'com.camdarloon.educode'
+    version = '1.0.0-beta'
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+    }
+}
