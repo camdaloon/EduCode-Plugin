@@ -18,6 +18,9 @@ public final class EduGeyserReader {
     private static final Pattern PASSCODE = Pattern.compile("(?m)^\\s*passcode:\\s*\"?([0-9,]+)\"?\\s*$");
     private static final Pattern SERVER_TOKEN = Pattern.compile("(?m)^\\s*server-token:\\s*\"?([^\"\\r\\n]+)\"?\\s*$");
 
+    private static final Pattern CONNECTION_NUMBER = Pattern.compile("(?m)^\\s*(?:connection-id|id|number):\\s*\"?([0-9]{10,18})\"?\\s*$");
+    private static final Pattern ACCOUNT_ID = Pattern.compile("(?m)^\\s*(?:pmid|account-id|accountId):\\s*\"?([0-9a-fA-F]{32})\"?\\s*$");
+
     public static Path locate(Path serverRoot) {
         List<Path> candidates = List.of(
             serverRoot.resolve("plugins/geyser/education/sessions_joincode.yml"),
@@ -35,6 +38,7 @@ public final class EduGeyserReader {
     public static List<JoinCode> read(Path file) throws IOException {
         if (file == null || !Files.isRegularFile(file)) return List.of();
         String yaml = Files.readString(file, StandardCharsets.UTF_8);
+        String connectionId = readConnectionId(file.getParent());
         String[] entries = yaml.split("(?m)^\\s{2}-\\s+");
         List<JoinCode> result = new ArrayList<>();
         for (String entry : entries) {
@@ -60,10 +64,20 @@ public final class EduGeyserReader {
             if (!valid || symbols.isEmpty()) continue;
             String link = "https://education.minecraft.net/joinworld/" +
                 Base64.getEncoder().encodeToString(passcode.getBytes(StandardCharsets.UTF_8));
-            result.add(new JoinCode(List.copyOf(symbols), link));
+            result.add(new JoinCode(List.copyOf(symbols), link, connectionId));
         }
         return List.copyOf(result);
     }
 
-    public record JoinCode(List<String> symbols, String shareLink) {}
+    private static String readConnectionId(Path geyserDirectory) throws IOException {
+        Path file = geyserDirectory.resolve("nethernet/connection-id.yml");
+        if (!Files.isRegularFile(file)) return "";
+        String yaml = Files.readString(file, StandardCharsets.UTF_8);
+        Matcher number = CONNECTION_NUMBER.matcher(yaml);
+        Matcher account = ACCOUNT_ID.matcher(yaml);
+        if (!number.find() || !account.find()) return "";
+        return number.group(1) + account.group(1).toLowerCase();
+    }
+
+    public record JoinCode(List<String> symbols, String shareLink, String connectionId) {}
 }
