@@ -70,8 +70,16 @@ public final class EduGeyserReader {
     }
 
     private static String readConnectionId(Path geyserDirectory) throws IOException {
-        Path file = geyserDirectory.resolve("nethernet/connection-id.yml");
-        if (!Files.isRegularFile(file)) return "";
+        Path root = geyserDirectory;
+        Path file = null;
+        for (int i = 0; i < 4 && root != null; i++, root = root.getParent()) {
+            Path candidate = root.resolve("nethernet/connection-id.yml");
+            if (Files.isRegularFile(candidate)) {
+                file = candidate;
+                break;
+            }
+        }
+        if (file == null) return "";
         String yaml = Files.readString(file, StandardCharsets.UTF_8);
         Matcher number = CONNECTION_NUMBER.matcher(yaml);
         Matcher account = ACCOUNT_ID.matcher(yaml);
