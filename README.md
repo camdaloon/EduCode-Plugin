@@ -1,5 +1,8 @@
 # EduCode-Plugin
 
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/educode?logo=modrinth&label=Modrinth%20downloads)](https://modrinth.com/plugin/educode)
+[![CurseForge Downloads](https://img.shields.io/curseforge/dt/1864388?logo=curseforge&label=CurseForge%20downloads)](https://www.curseforge.com/minecraft/bukkit-plugins/educode)
+
 EduCode-Plugin connects Minecraft Education join-code updates from EduGeyser to a Discord channel through the EduCode Discord bot.
 
 [**Invite EduCode to your Discord server.**](https://discord.com/oauth2/authorize?client_id=1575255117597253844)
