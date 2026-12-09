@@ -43,6 +43,21 @@ public final class EduCodeClient {
         save();
     }
 
+
+    public synchronized void disconnect() throws IOException, InterruptedException {
+        String currentToken = token();
+        if (currentToken.isBlank()) return;
+        HttpRequest request = HttpRequest.newBuilder(uri("/api/connect/disconnect"))
+                .timeout(Duration.ofSeconds(15))
+                .header("Authorization", "Bearer " + currentToken)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) throw new IOException("EduCode returned HTTP " + response.statusCode());
+        properties.remove("connector-token");
+        save();
+    }
+
     public Pairing startPairing(String serverName) throws IOException, InterruptedException {
         String body = "{\"serverName\":\"" + escape(serverName) + "\"}";
         HttpRequest request = HttpRequest.newBuilder(uri("/api/connect/start"))
