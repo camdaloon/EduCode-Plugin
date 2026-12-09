@@ -7,9 +7,11 @@ description: Connects EduGeyser join-code updates to the EduCode Discord bot.
 commands:
   educode:
     description: Connect this Minecraft server to EduCode.
-    usage: /educode connect
-    permission: educode.connect
+    usage: /educode connect|disconnect
 permissions:
   educode.connect:
     description: Allows connecting this server to EduCode.
+    default: op
+  educode.disconnect:
+    description: Allows disconnecting this server from EduCode.
     default: op
