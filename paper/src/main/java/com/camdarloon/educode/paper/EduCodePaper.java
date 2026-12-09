@@ -33,8 +33,30 @@ public final class EduCodePaper extends JavaPlugin implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length != 1 || !args[0].equalsIgnoreCase("connect")) {
-            sender.sendMessage("§eUsage: /educode connect");
+        if (args.length != 1) {
+            sender.sendMessage("§eUsage: /educode connect|disconnect");
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("disconnect")) {
+            if (!sender.hasPermission("educode.disconnect")) {
+                sender.sendMessage("§cYou do not have permission to disconnect this server.");
+                return true;
+            }
+            sender.sendMessage("§eDisconnecting EduCode...");
+            getServer().getScheduler().runTaskAsynchronously(this, () -> {
+                try {
+                    client.disconnect();
+                    lastSnapshot = "";
+                    Bukkit.getScheduler().runTask(this, () -> sender.sendMessage("§aEduCode disconnected. This Minecraft server is no longer linked to Discord."));
+                } catch (Exception ex) {
+                    Bukkit.getScheduler().runTask(this, () -> sender.sendMessage("§cEduCode disconnect failed: " + ex.getMessage()));
+                    getLogger().warning("Disconnect failed: " + ex.getMessage());
+                }
+            });
+            return true;
+        }
+        if (!args[0].equalsIgnoreCase("connect")) {
+            sender.sendMessage("§eUsage: /educode connect|disconnect");
             return true;
         }
         if (!sender.hasPermission("educode.connect")) {
