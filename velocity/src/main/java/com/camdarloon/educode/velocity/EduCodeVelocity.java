@@ -48,17 +48,28 @@ public final class EduCodeVelocity {
             public void execute(Invocation invocation) {
                 CommandSource source = invocation.source();
                 String[] args = invocation.arguments();
-                if (args.length != 1 || !args[0].equalsIgnoreCase("connect")) {
-                    source.sendMessage(Component.text("Usage: /educode connect"));
+                if (args.length != 1) {
+                    source.sendMessage(Component.text("Usage: /educode connect|disconnect"));
                     return;
                 }
-                source.sendMessage(Component.text("Starting EduCode connection..."));
-                proxy.getScheduler().buildTask(EduCodeVelocity.this, () -> startPairing(source)).schedule();
+                if (args[0].equalsIgnoreCase("connect")) {
+                    source.sendMessage(Component.text("Starting EduCode connection..."));
+                    proxy.getScheduler().buildTask(EduCodeVelocity.this, () -> startPairing(source)).schedule();
+                    return;
+                }
+                if (args[0].equalsIgnoreCase("disconnect")) {
+                    source.sendMessage(Component.text("Disconnecting EduCode..."));
+                    proxy.getScheduler().buildTask(EduCodeVelocity.this, () -> disconnect(source)).schedule();
+                    return;
+                }
+                source.sendMessage(Component.text("Usage: /educode connect|disconnect"));
             }
 
             @Override
             public boolean hasPermission(Invocation invocation) {
-                return invocation.source().hasPermission("educode.connect");
+                String[] args = invocation.arguments();
+                String permission = args.length == 1 && args[0].equalsIgnoreCase("disconnect") ? "educode.disconnect" : "educode.connect";
+                return invocation.source().hasPermission(permission);
             }
         });
         proxy.getScheduler().buildTask(this, this::monitor).repeat(Duration.ofSeconds(10)).schedule();
@@ -83,6 +94,17 @@ public final class EduCodeVelocity {
         } catch (Exception ex) {
             source.sendMessage(Component.text("EduCode connection failed: " + ex.getMessage()));
             logger.warn("Pairing failed.", ex);
+        }
+    }
+
+    private void disconnect(CommandSource source) {
+        try {
+            client.disconnect();
+            lastSnapshot = "";
+            source.sendMessage(Component.text("EduCode disconnected. This Minecraft server is no longer linked to Discord."));
+        } catch (Exception ex) {
+            source.sendMessage(Component.text("EduCode disconnect failed: " + ex.getMessage()));
+            logger.warn("Disconnect failed.", ex);
         }
     }
 
