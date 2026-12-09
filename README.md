@@ -1,37 +1,67 @@
 # EduCode-Plugin
 
-Paper and Velocity connectors for EduCode. They watch EduGeyser's locally saved join-code registrations and send new join-code announcements to the EduCode Discord bot.
+EduCode-Plugin connects Minecraft Education join-code updates from EduGeyser to a Discord channel through the EduCode Discord bot.
 
 [**Invite EduCode to your Discord server.**](https://discord.com/oauth2/authorize?client_id=1575255117597253844)
 
-> **Status: Beta development.** The first implementation is in place, but it still needs a successful build and real-server testing before it should be used on a production server.
+**Status: Beta.** EduCode-Plugin has working Paper and Velocity builds and has been tested with a live server. Compatibility can vary with server software and Geyser/EduGeyser versions, so please report issues before relying on it for critical announcements.
 
-## Downloads
+## Features
 
-GitHub Actions builds two separate plugin JARs:
+- Supports Paper and Velocity through separate plugin JARs.
+- Detects changes to locally saved EduGeyser join-code registrations.
+- Posts the Education symbol images and the server's Connection ID to Discord.
+- Replaces the previous announcement when the join-code data changes.
+- Supports reconnecting and disconnecting a Minecraft server.
+- Includes a Discord command to resend the most recently saved announcement.
 
-- `EduCode-Paper.jar` — for Paper servers where Geyser/EduGeyser runs on Paper.
-- `EduCode-Velocity.jar` — for Velocity proxies where Geyser/EduGeyser runs on Velocity.
-
-After a successful workflow run, download the `EduCode-Plugin-JARs` artifact from the repository's **Actions** tab.
+The announcement does not include the Minecraft Education share link.
 
 ## Requirements
 
 - Java 21 or newer.
-- Paper or Velocity.
-- EduGeyser with at least one active Education join-code registration.
-- The EduCode Discord bot installed in your Discord server.
+- A Paper server or Velocity proxy.
+- Geyser and EduGeyser installed on the same server software where the EduCode connector is installed.
+- At least one active Education join-code registration in EduGeyser.
+- The EduCode Discord bot invited to your Discord server.
 - Outbound HTTPS access from the Minecraft host.
 
-The connector checks the EduGeyser session file in the standard Geyser folder. It supports the current `education/sessions_joincode.yml` location and the older `extensions/edu/sessions_joincode.yml` location.
+The connector reads EduGeyser's local session file. It checks the standard `education/sessions_joincode.yml` location and the older `extensions/edu/sessions_joincode.yml` location in the supported Geyser plugin folders.
 
-## Setup
+## Downloads
 
-### 1. Install the Discord bot
+GitHub Actions builds two separate JAR files:
+
+- `EduCode-Paper.jar` — install on the Paper server where Geyser/EduGeyser runs.
+- `EduCode-Velocity.jar` — install on the Velocity proxy where Geyser/EduGeyser runs.
+
+To download a build:
+
+1. Open the repository's **Actions** tab.
+2. Select the latest successful **Build EduCode Plugins** workflow run.
+3. Under **Artifacts**, download `EduCode-Plugin-JARs`.
+4. Extract the downloaded ZIP and choose the JAR for your server software.
+
+Build artifacts are temporary and are retained for 30 days. Release downloads will be provided here when published.
+
+## Installation and Setup
+
+### 1. Invite the Discord bot
 
 [**Invite EduCode to your Discord server.**](https://discord.com/oauth2/authorize?client_id=1575255117597253844)
 
-### 2. Configure the announcement channel (optional)
+You do not need to host the Discord bot yourself.
+
+### 2. Install the connector
+
+Put only the matching JAR in the plugins folder of the server software where Geyser/EduGeyser is installed:
+
+- Paper: `plugins/EduCode-Paper.jar`
+- Velocity: `plugins/EduCode-Velocity.jar`
+
+Restart the server or proxy.
+
+### 3. Choose the Discord announcement channel
 
 In Discord, run:
 
@@ -39,76 +69,90 @@ In Discord, run:
 /educode setup channel:#minecraft-codes
 ```
 
-You can skip this step and choose the channel during pairing instead.
-
-### 3. Install the correct Minecraft plugin
-
-Put only the JAR matching your server software into its plugins folder:
-
-- Paper: `plugins/EduCode-Paper.jar`
-- Velocity: `plugins/EduCode-Velocity.jar`
-
-Restart the server or proxy.
+You can skip this step and select the channel during pairing instead.
 
 ### 4. Start pairing in Minecraft
 
-Run this from the server console or as an administrator with the `educode.connect` permission:
+Run this in the Minecraft server console, or in-game with the `educode.connect` permission:
 
 ```text
 /educode connect
 ```
 
-The plugin displays a temporary pairing code. It expires after 10 minutes.
+A temporary pairing code will appear. It expires after 10 minutes.
 
 ### 5. Finish pairing in Discord
 
-If you already ran `/educode setup`, use:
+If you already selected a channel, run:
 
 ```text
 /educode connect code:YOUR-CODE
 ```
 
-If you did not configure a channel first, include one:
+Otherwise, include the channel:
 
 ```text
 /educode connect code:YOUR-CODE channel:#minecraft-codes
 ```
 
-You need the **Manage Server** permission in Discord. The plugin completes the pairing automatically.
+You need the **Manage Server** permission in Discord. Once pairing succeeds, the Minecraft connector completes the connection automatically.
+
+## Commands
+
+### Minecraft
+
+| Command | Description | Permission |
+| --- | --- | --- |
+| `/educode connect` | Starts pairing with the Discord bot. | `educode.connect` |
+| `/educode disconnect` | Disconnects this Minecraft server from EduCode. | `educode.disconnect` |
+
+Both permissions default to server operators on Paper. On Velocity, grant the corresponding permission through your permissions setup.
+
+### Discord
+
+| Command | Description |
+| --- | --- |
+| `/educode setup channel:#channel` | Selects the announcement channel. |
+| `/educode connect code:YOUR-CODE` | Pairs a Minecraft connector with the Discord server. |
+| `/educode status` | Shows the Discord server's EduCode connection status. |
+| `/educode test` | Sends a sample announcement. |
+| `/educode images` | Lists the supported Education symbols. |
+| `/educode resend` | Reposts the most recently saved join-code announcement. |
+
+Discord setup, pairing, and resend actions require the appropriate Discord server permissions.
 
 ## Announcements
 
 When EduGeyser's active join-code data changes, EduCode posts:
 
 1. `The New Education Code is:`
-2. A horizontal strip of the matching symbol images.
-3. The full Minecraft Education join link.
+2. A horizontal strip of the matching Education symbol images.
+3. `Join from here if the JoinCode isn't working:` followed by the Connection ID.
 
-The previous announcement from that connected server is deleted after the replacement message is sent.
+The previous announcement is deleted after its replacement has been sent. The `/educode resend` command can repost the latest saved announcement.
 
 ## Security
 
-Pairing codes are single-use and expire after 10 minutes. The plugin stores its connector token in its own plugin data folder. It reads the join-code passcode from EduGeyser's session file to construct the public Education join link; it does not send EduGeyser OAuth access tokens, refresh tokens, or Discovery server tokens to the Worker.
+- Pairing codes are single-use and expire after 10 minutes.
+- The connector token is stored in the plugin's data folder.
+- Do not share the plugin's `config.properties` file because it contains the connector token.
+- EduCode does not send EduGeyser OAuth access tokens, refresh tokens, or Discovery server tokens to its Worker.
 
-Do not share the plugin's `config.properties` file because it contains the connector token.
+## Building from Source
 
-## Building
+This project uses Gradle's Groovy DSL and Java 21.
 
-This project uses Gradle's Groovy DSL.
+Build both connectors:
 
 ```text
 gradle :paper:build :velocity:build
 ```
 
-The output files are:
+Output JARs:
 
 - `paper/build/libs/EduCode-Paper.jar`
 - `velocity/build/libs/EduCode-Velocity.jar`
 
-## Project pages
-
-CurseForge, SpigotMC, and Modrinth pages are planned for a future release.
-
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
